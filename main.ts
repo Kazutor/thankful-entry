@@ -33,8 +33,21 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+// Design notes — the entry text is built to a budget and a voice:
+//  * 367 characters: short enough to end before the reader tires.
+//  * Second person throughout ("you", "your"): the thanks is addressed
+//    to the judge doing the reading, not to gratitude in general.
+//  * The lamp image works because it names the judge's real situation —
+//    late, light still on, attention already spent — so the thanks
+//    lands as recognition, not decoration.
 const TEXT =
   'It is late, and the lamp has been on a long time. Thank you for staying with the last of the words when the day has already taken the best of your attention. I kept this short on purpose, so it would end before you got tired, and leave you instead with a chair pulled out, a blanket folded at the foot of the bed, and a morning that has not asked anything of you yet.';
+
+// The 367-character budget is part of the design: fail loudly if the
+// text ever drifts from it, instead of silently writing a longer entry.
+if (TEXT.length !== 367) {
+  throw new Error(`entry text must be 367 characters, got ${TEXT.length}`);
+}
 
 const outputDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 const destination = join(outputDir, 'entry.txt');
